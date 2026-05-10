@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Professional Competence Logbook</title>
+    <link rel="stylesheet" href="app.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <section class="auth-view" id="authView">
+        <div class="brand-panel">
+          <p class="eyebrow">Competence logbook</p>
+          <h1>Enterprise competence assurance for regulated training teams.</h1>
+          <p>
+            Employees and interns submit practical work evidence. Supervisors
+            review competence, monitor compliance, and export audit-ready reports.
+          </p>
+          <div class="demo-accounts">
+            <span>Demo admin: supervisor@logbook.test / admin123</span>
+            <span>Demo user: student@logbook.test / user123</span>
+          </div>
+        </div>
+
+        <div class="auth-card">
+          <div class="auth-tabs" role="tablist" aria-label="Authentication">
+            <button class="active" type="button" data-auth-tab="login">Login</button>
+            <button type="button" data-auth-tab="signup">Sign up</button>
+          </div>
+
+          <form id="loginForm" class="auth-form">
+            <label>
+              Email
+              <input type="email" name="email" autocomplete="email" required />
+            </label>
+            <label>
+              Password
+              <input type="password" name="password" autocomplete="current-password" required />
+            </label>
+            <button class="primary-button" type="submit">Login</button>
+            <button class="text-button" type="button" id="resetPasswordButton">Reset password</button>
+          </form>
+
+          <form id="signupForm" class="auth-form hidden">
+            <label>
+              Full name
+              <input type="text" name="name" autocomplete="name" required />
+            </label>
+            <label>
+              Email
+              <input type="email" name="email" autocomplete="email" required />
+            </label>
+            <label>
+              Password
+              <input type="password" name="password" autocomplete="new-password" minlength="6" required />
+            </label>
+            <label>
+              Role
+              <select name="role" required>
+                <option value="user">Employee / intern</option>
+                <option value="admin">Supervisor / admin</option>
+              </select>
+            </label>
+            <label>
+              Department
+              <select name="department" required>
+                <option value="Engineering">Engineering</option>
+                <option value="Operations">Operations</option>
+                <option value="Health & Safety">Health & Safety</option>
+                <option value="Customer Success">Customer Success</option>
+              </select>
+            </label>
+            <button class="primary-button" type="submit">Create account</button>
+          </form>
+        </div>
+      </section>
+
+      <section class="dashboard-view hidden" id="dashboardView">
+        <aside class="sidebar">
+          <div>
+            <p class="eyebrow">Logged in as</p>
+            <h2 id="currentUserName">User</h2>
+            <p id="currentUserRole">Role</p>
+          </div>
+          <nav class="nav-list" aria-label="Dashboard views">
+            <button class="active" type="button" data-view="overview">Overview</button>
+            <button type="button" data-view="logs">Log entries</button>
+            <button type="button" data-view="competencies">Competencies</button>
+            <button type="button" data-view="reports">Reports</button>
+            <button type="button" data-view="audit" data-admin-only>Audit trail</button>
+            <button type="button" data-view="users" data-admin-only>User management</button>
+          </nav>
+          <button class="secondary-button" type="button" id="logoutButton">Logout</button>
+        </aside>
+
+        <div class="workspace">
+          <header class="workspace-header">
+            <div>
+              <p class="eyebrow" id="pageEyebrow">Dashboard</p>
+              <h1 id="pageTitle">Overview</h1>
+            </div>
+            <div class="header-actions">
+              <button class="secondary-button" type="button" id="seedButton">Load sample data</button>
+              <button class="primary-button" type="button" id="newLogButton" data-user-only>New log</button>
+            </div>
+          </header>
+
+          <section id="overviewPanel" class="panel-view">
+            <div class="metric-grid" id="metricGrid"></div>
+            <div class="content-grid">
+              <section class="panel">
+                <div class="panel-heading">
+                  <h2>Recent activity</h2>
+                </div>
+                <div id="recentActivity" class="activity-list"></div>
+              </section>
+              <section class="panel">
+                <div class="panel-heading">
+                  <h2>Operational signals</h2>
+                </div>
+                <div id="signalsList" class="signal-list"></div>
+              </section>
+            </div>
+          </section>
+
+          <section id="logsPanel" class="panel-view hidden">
+            <div class="toolbar">
+              <input id="searchInput" type="search" placeholder="Search logs, skills, users" />
+              <select id="statusFilter">
+                <option value="all">All statuses</option>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </div>
+            <div id="logsList" class="log-list"></div>
+          </section>
+
+          <section id="competenciesPanel" class="panel-view hidden">
+            <section class="panel">
+              <div class="panel-heading">
+                <div>
+                  <h2>Competency framework</h2>
+                  <p>Coverage by professional domain and review status.</p>
+                </div>
+              </div>
+              <div id="competencyMatrix" class="matrix-grid"></div>
+            </section>
+          </section>
+
+          <section id="reportsPanel" class="panel-view hidden">
+            <section class="panel">
+              <div class="panel-heading report-heading">
+                <div>
+                  <h2>Competence report</h2>
+                  <p>Summary of activities, skills, status, feedback, and ratings.</p>
+                </div>
+                <button class="primary-button" type="button" id="printReportButton">Download as PDF</button>
+              </div>
+              <div class="report-controls">
+                <label data-admin-only>
+                  User
+                  <select id="reportUserSelect"></select>
+                </label>
+              </div>
+              <div id="reportOutput" class="report-output"></div>
+            </section>
+          </section>
+
+          <section id="auditPanel" class="panel-view hidden">
+            <section class="panel">
+              <div class="panel-heading">
+                <div>
+                  <h2>Audit trail</h2>
+                  <p>System events for governance, supervision, and review traceability.</p>
+                </div>
+              </div>
+              <div id="auditList" class="audit-list"></div>
+            </section>
+          </section>
+
+          <section id="usersPanel" class="panel-view hidden">
+            <section class="panel">
+              <div class="panel-heading">
+                <h2>Users</h2>
+              </div>
+              <div id="usersList" class="user-list"></div>
+            </section>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <dialog id="logDialog">
+      <form id="logForm" method="dialog" class="dialog-form">
+        <div class="dialog-header">
+          <h2>New log entry</h2>
+          <button class="icon-button" type="button" id="closeLogDialog" aria-label="Close">x</button>
+        </div>
+        <label>
+          Title
+          <input type="text" name="title" placeholder="Designed login page" required />
+        </label>
+        <label>
+          Description
+          <textarea name="description" rows="5" placeholder="Describe what was done and what was learned" required></textarea>
+        </label>
+        <div class="form-grid">
+          <label>
+            Date
+            <input type="date" name="date" required />
+          </label>
+          <label>
+            Duration
+            <input type="text" name="duration" placeholder="2 hours" />
+          </label>
+        </div>
+        <label>
+          Skills used
+          <input type="text" name="skills" placeholder="HTML, Lighting, Communication" required />
+        </label>
+        <label>
+          Competency domain
+          <select name="competency" required>
+            <option value="Technical Delivery">Technical Delivery</option>
+            <option value="Communication">Communication</option>
+            <option value="Compliance & Safety">Compliance & Safety</option>
+            <option value="Leadership">Leadership</option>
+            <option value="Problem Solving">Problem Solving</option>
+          </select>
+        </label>
+        <label>
+          Evidence
+          <input type="file" name="evidence" />
+        </label>
+        <button class="primary-button" type="submit">Submit log</button>
+      </form>
+    </dialog>
+
+    <dialog id="reviewDialog">
+      <form id="reviewForm" method="dialog" class="dialog-form">
+        <div class="dialog-header">
+          <h2>Review log</h2>
+          <button class="icon-button" type="button" id="closeReviewDialog" aria-label="Close">x</button>
+        </div>
+        <input type="hidden" name="logId" />
+        <label>
+          Decision
+          <select name="decision" required>
+            <option value="approved">Approve</option>
+            <option value="rejected">Reject</option>
+          </select>
+        </label>
+        <label>
+          Performance rating
+          <select name="rating" required>
+            <option value="5">5 - Excellent</option>
+            <option value="4">4 - Strong</option>
+            <option value="3">3 - Competent</option>
+            <option value="2">2 - Needs support</option>
+            <option value="1">1 - Unsatisfactory</option>
+          </select>
+        </label>
+        <label>
+          Feedback
+          <textarea name="comment" rows="4" required></textarea>
+        </label>
+        <button class="primary-button" type="submit">Save review</button>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
